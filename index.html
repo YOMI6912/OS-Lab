@@ -10,7 +10,14 @@
 .study p{margin-top:10px}.study h3{margin-top:14px}.study li{margin:8px 0}.study b{color:#125950}.study summary{color:#203e78}
 #flipbox{position:relative}.flipview{position:absolute;inset:0;overflow:auto;background:#f2f5f1;padding:6px;border-radius:12px}.flipview svg{min-width:0!important;width:100%}.flipview .flow{flex-direction:row}.flipview .stack b,.flipview .flow b{padding:4px;font-size:14px}
 #switches{display:flex;gap:5px;margin:8px 0}#switches button{flex:1;padding:8px 3px;min-height:44px}.example{border-top:4px solid #20816e}.example p{margin:4px 0 18px}
-</style>
+@media(max-width:779px){
+#spread.pair .pens:not(:last-child),#spread.pair #saved,#spread.pair #exportPic,#spread.pair #switches{display:none}
+#spread.pair #flipbox{width:min(100%,48dvh);margin:auto}
+#spread.pair #compare{width:100%;margin:3px 0}
+#spread.pair #solution{padding:0}
+#spread.pair #solution svg{max-height:39dvh;width:100%}
+#spread.pair{scroll-margin-top:8px}
+}</style>
 <header><div class=row><div class=logo><b>OS</b> Lab</div><small id=stat></small></div><nav id=nav></nav></header><main id=app></main><footer>OS Lab　·　31-407-101-302　·　ทบทวนจากคลิปและใบงาน 1–5.1</footer>
 <script>
 const $=x=>document.getElementById(x),tabs=['แนวข้อสอบ','อ่านเนื้อหา','ฝึกข้อเขียน','จัดคิว CPU','สอบจำลอง'],btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>',table=(s)=>'<div class=scroll><table>'+s.split(';').map((r,i)=>'<tr>'+r.split('|').map(x=>i?'<td>'+x+'</td>':'<th>'+x+'</th>').join('')+'</tr>').join('')+'</table></div>',fold=(q,a)=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>'
@@ -251,9 +258,20 @@ function caseStudy(j){
  const [name,id,...parts]=casesOS[j], [q,a]=parts.pop()
  return '<article class="study example"><em>อ่านจากสถานการณ์ · บท '+books[j][0]+'</em><h3>'+name+'</h3>'+parts.map(([t,p],i)=>'<b>'+(i+1)+' · '+t+'</b><p>'+p+'</p>').join('')+'<aside>'+q+'<details><summary>เปิดดูเหตุผล</summary>'+a+'</details></aside>'+btn('วาดเรื่องนี้ด้วยตัวเอง','go(8,'+id+')','on')+'</article>'
 }
+function deepen(j){
+const [t,p,q,a,id]=[
+['W1 · ตอนเปิดไฟล์ ใครย้ายข้อมูล ใครแจ้งว่าจบ','ถ้าข้อมูลยังไม่อยู่ในแคช OS จะส่งคำขอผ่านไดรเวอร์ให้ตัวควบคุมอุปกรณ์อ่านข้อมูล เมื่อใช้ DMA ซีพียูเตรียมตำแหน่งบัฟเฟอร์ใน RAM และขนาดข้อมูลไว้ จากนั้นตัวควบคุมย้ายข้อมูลได้เอง ระหว่างรอ ซีพียูจึงไปทำงานอื่นได้','ในภาพควรลากลูกศร Interrupt จากไหนไปไหน','ลากจากตัวควบคุมไปยัง CPU เพื่อแจ้งว่าโอนเสร็จ ส่วนลูกศรข้อมูลให้ลากจากอุปกรณ์ไป RAM ผ่าน DMA แยกจากเส้นแจ้งเตือน',9],
+['W2 · ทำไมเปิดไฟล์ได้แต่คัดลอกไม่สำเร็จ','ลองแยกการคัดลอกเป็นสองฝั่ง โปรแกรมขอเปิดต้นฉบับเพื่ออ่าน แล้วขอสร้างไฟล์ที่ปลายทาง แต่ละครั้งที่เรียกบริการของระบบ เคอร์เนลตรวจสิทธิ์ตามงานที่ขอ เมื่ออนุญาตจึงอ่านข้อมูลเข้าบัฟเฟอร์และเขียนออกเป็นช่วง ๆ ก่อนปิดไฟล์','ถ้าอ่านต้นฉบับได้ แต่ไม่มีสิทธิ์สร้างไฟล์ในโฟลเดอร์ปลายทาง จะติดขั้นไหน','ติดตอนขอสร้างไฟล์ปลายทาง การอ่านต้นฉบับสำเร็จบอกได้แค่สิทธิ์ของฝั่งต้นทาง โปรแกรมต้องแจ้งข้อผิดพลาดและปิดไฟล์ที่เปิดไว้',14],
+['W3 และ Lab 3 · อ่านสถานะจาก sleep 120 &amp;','เครื่องหมาย &amp; ให้เชลล์รับคำสั่งต่อได้ ขณะที่ sleep รอเวลา 120 วินาที ลองดูค่า State ใน /proc ของโพรเซสลูก ค่า S บอกว่ากำลังหลับ ส่วน PPid ชี้กลับไปยัง PID ของเชลล์ที่สร้างลูก ลองวาดต้นไม้แยกจากแผนภาพสถานะเพื่อให้เห็นทั้งความสัมพันธ์และการรอ','ครบเวลาแล้ว sleep ได้ CPU ทันทีไหม','เมื่อครบเวลา งานจะพร้อมทำต่อ จึงวาด Waiting → Ready ก่อน เมื่อถูกเลือกจึงไป Running แล้วจึงจบงาน',16],
+['Lab 3 · ตามรอยเชลล์กับโปรแกรมลูก','เริ่มด้วยกล่อง bash หนึ่งกล่อง เมื่อ fork สำเร็จ ให้แยกเส้นทางตามค่าที่คืน ฝั่งแม่ได้ PID ลูก ส่วนลูกได้ 0 จากนั้นเมื่อลูกเรียก exec สำเร็จ ให้เปลี่ยนชื่อโปรแกรมในกล่องลูกเป็น sleep โดยคง PID เดิมไว้','ถ้าก่อน exec ลูกมี PID 421 แล้วหลัง exec จะมีทั้งหมดกี่โพรเซสในรูปนี้','ยังมีสองโพรเซสคือ bash กับ sleep โดย sleep ใช้ PID 421 เช่นเดิม ส่วนค่า 0 เป็นผลคืนจาก fork ที่ลูกเห็น',34],
+['CPU Schedules หน้า 1 · อ่านตารางก่อนวาดเส้นเวลา','ตัวอย่าง FCFS ให้ P1 มาถึงที่ 0 ใช้ CPU 3 ms และ P2 มาถึงที่ 1 ใช้ 4 ms วาด P1 จาก 0 ถึง 3 แล้ววาด P2 จาก 3 ถึง 7 แม้ P2 จะเข้าคิวที่ 1 ก็ต้องรอให้ P1 จบก่อน','P2 อยู่ในระบบนานเท่าไร และรอจริงกี่ ms','เวลาตั้งแต่มาถึงจนเสร็จ TAT = 7 − 1 = 6 ms หักเวลาประมวลผล 4 ms เหลือ WT = 2 ms ตรงกับช่วง 1 ถึง 3',37],
+['CPU Schedules · แยกเหตุผลที่เปลี่ยนงานกลางทาง','ลองใช้ P1 และ P2 จากหน้าแรก แล้วสมมติให้ P2 สำคัญกว่า P1 ใน Priority แบบแทรกได้ P2 จะเริ่มที่ 1 ทันที ส่วนแบบไม่แทรกต้องรอถึง 3 ถ้าเปลี่ยนเป็น RR และกำหนด q = 2 ให้ดูเวลาที่ใช้ไปในรอบนี้แทนลำดับความสำคัญ','ใน RR นี้ P1 กลับมาจบเมื่อไร','P1 ทำ 0–2 เหลือ 1 จากนั้น P2 ทำ 2–4 เหลือ 2 แล้ว P1 กลับมาทำ 4–5 จนจบ และ P2 ปิดท้าย 5–7 โดยสมมติว่าไม่มีต้นทุนสลับงาน',42]
+][j]
+return '<article class="study"><em>อ่านเพิ่ม · ฝึกอธิบายภาพ</em><h3>'+t+'</h3><p>'+p+'</p><aside>'+q+'<details><summary>ตรวจคำตอบ</summary><p>'+a+'</p></details></aside>'+btn('ฝึกวาดโจทย์ที่เกี่ยวข้อง','go(8,'+id+')','on')+'</article>'
+}
 function read(j=0){
 let [title,src,intro,items]=books[j]
-return '<h2>บทอ่านก่อนสอบ</h2><div class=flex>'+books.map(([name],i)=>btn(name,'go(1,'+i+')',i===j?'on':'')).join('')+'</div><aside><b>'+src+'</b><p>'+intro+'</p><small>เรียบเรียงจากหัวข้อในเอกสาร พร้อมตัวอย่างและแนวตอบเพิ่มเติม</small></aside>'+caseStudy(j)+'<select aria-label="ข้ามไปหัวข้อ" style="width:100%" onchange="if(this.value)$(this.value).scrollIntoView()"><option value="">ข้ามไปหัวข้อ…</option>'+items.map(([t],i)=>'<option value="sec'+i+'">'+(i+1)+' · '+t+'</option>').join('')+'</select>'+items.map(([t,id,p,h,q],i)=>'<article class=study id=sec'+i+'><em>'+(i+1)+' / '+items.length+'</em><h3>'+t+'</h3><p>'+p+'</p><aside>'+h+'</aside><details><summary>ลองตอบ'+(j<3?'คำถามในใบงาน':'โจทย์ทบทวน')+'</summary><p>'+q+'</p><details><summary>ดูตัวอย่างประกอบคำตอบ</summary><p>'+(id>=37?sets[id-37][1]+' ลำดับคือ '+solve(id-37).g.map(([r,a,b])=>'P'+(r+1)+' ('+a+'–'+b+')').join(' → '):samples[id][1])+'</p></details></details><div class=flex>'+btn('ลองวาด','go(8,'+id+')','on')+btn('ดูภาพทีละขั้น','go(7,'+id+')')+(id>=37?btn('ฝึกคำนวณ','go(3,'+(id-37)+')'):'')+'</div></article>').join('')+'<div class=flex>'+btn('บทถัดไป →','go(1,'+((j+1)%6)+')','on')+btn('ทำข้อสอบจำลอง','go(4)')+'</div><details><summary>สรุปเดิมและคำสั่ง Ubuntu / Windows</summary>'+oldRead([2,3,1,0,1,1][j])+'</details>'
+return '<h2>บทอ่านก่อนสอบ</h2><div class=flex>'+books.map(([name],i)=>btn(name,'go(1,'+i+')',i===j?'on':'')).join('')+'</div><aside><b>'+src+'</b><p>'+intro+'</p><small>เรียบเรียงจากหัวข้อในเอกสาร พร้อมตัวอย่างและแนวตอบเพิ่มเติม</small></aside>'+deepen(j)+caseStudy(j)+'<select aria-label="ข้ามไปหัวข้อ" style="width:100%" onchange="if(this.value)$(this.value).scrollIntoView()"><option value="">ข้ามไปหัวข้อ…</option>'+items.map(([t],i)=>'<option value="sec'+i+'">'+(i+1)+' · '+t+'</option>').join('')+'</select>'+items.map(([t,id,p,h,q],i)=>'<article class=study id=sec'+i+'><em>'+(i+1)+' / '+items.length+'</em><h3>'+t+'</h3><p>'+p+'</p><aside>'+h+'</aside><details><summary>ลองตอบ'+(j<3?'คำถามในใบงาน':'โจทย์ทบทวน')+'</summary><p>'+q+'</p><details><summary>ดูตัวอย่างประกอบคำตอบ</summary><p>'+(id>=37?sets[id-37][1]+' ลำดับคือ '+solve(id-37).g.map(([r,a,b])=>'P'+(r+1)+' ('+a+'–'+b+')').join(' → '):samples[id][1])+'</p></details></details><div class=flex>'+btn('ลองวาด','go(8,'+id+')','on')+btn('ดูภาพทีละขั้น','go(7,'+id+')')+(id>=37?btn('ฝึกคำนวณ','go(3,'+(id-37)+')'):'')+'</div></article>').join('')+'<div class=flex>'+btn('บทถัดไป →','go(1,'+((j+1)%6)+')','on')+btn('ทำข้อสอบจำลอง','go(4)')+'</div><details><summary>สรุปเดิมและคำสั่ง Ubuntu / Windows</summary>'+oldRead([2,3,1,0,1,1][j])+'</details>'
 }
 tabs.push('ฝึกวาดเอง')
 function pad(id,q,a,extra){
@@ -309,7 +327,7 @@ function flip(answer){
 $('mine').onclick=()=>flip(false)
 $('flip').onclick=()=>flip($('model').hidden)
 for(const b of document.querySelectorAll('#work .pens button:not(#expand),#weight'))b.addEventListener('click',()=>flip(false))
-$('compare').onclick=()=>{if($('solution').hidden)flip(false);let s=$('solution');s.hidden=!s.hidden;$('spread').classList.toggle('pair',!s.hidden);$('compare').setAttribute('aria-expanded',!s.hidden);$('compare').textContent=s.hidden?'ดูเฉลยเทียบภาพ':'ซ่อนเฉลย';if(!s.hidden)$('switches').scrollIntoView({block:'start'})}
+$('compare').onclick=()=>{if($('solution').hidden)flip(false);let s=$('solution');s.hidden=!s.hidden;$('spread').classList.toggle('pair',!s.hidden);$('compare').setAttribute('aria-expanded',!s.hidden);$('compare').textContent=s.hidden?'ดูเฉลยเทียบภาพ':'ซ่อนเฉลย';if(matchMedia('(max-width:779px)').matches){$('compare').textContent=s.hidden?'ดูเฉลยเทียบภาพ':'กลับไปวาดต่อ';$('spread').scrollIntoView({block:'start'})}else if(!s.hidden)$('switches').scrollIntoView({block:'start'})}
 $('exportPic').onclick=()=>{let out=document.createElement('canvas');out.width=c.width;out.height=c.height;let k=out.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.drawImage(c,0,0);let link=document.createElement('a');link.href=out.toDataURL();link.download='OS-'+(id+1)+'.png';link.click()}
 refresh(false)
 }
